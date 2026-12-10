@@ -1,4 +1,4 @@
-<FormDialog Title="Speisekarte importieren" OnClose="OnClose">
+<FormDialog Title="Speisekarte importieren" OnClose="Close">
     <ChildContent>
         <div id="catering-import-format">
             <p>Füge JSON mit <code>categories</code> und den zugehörigen <code>items</code> ein. Gleichnamige Kategorien auf derselben Ebene werden wiederverwendet.</p>
@@ -16,17 +16,17 @@
         </div>
         <form id="catering-import-form" @onsubmit="Import" @onsubmit:preventDefault>
             <label for="catering-import-text">Importtext</label>
-            <textarea id="catering-import-text" rows="8" @bind="_text" @bind:event="oninput"
-                      aria-describedby="catering-import-format @(Error is null ? null : "catering-import-error")"
-                      aria-invalid="@(Error is null ? "false" : "true")"></textarea>
+            <textarea id="catering-import-text" rows="8" @ref="_textArea" readonly="@_reading"
+                      aria-describedby="catering-import-format @(DisplayError is null ? null : "catering-import-error")"
+                      aria-invalid="@(DisplayError is null ? "false" : "true")"></textarea>
         </form>
-        @if (Error is not null)
+        @if (DisplayError is { } error)
         {
-            <p id="catering-import-error" class="error" role="alert">@Error</p>
+            <p id="catering-import-error" class="error" role="alert">@error</p>
         }
     </ChildContent>
     <Footer>
-        <button type="button" class="secondary" @onclick="OnClose">Abbrechen</button>
-        <button type="submit" form="catering-import-form">Übernehmen</button>
+        <button type="button" class="secondary" disabled="@_reading" @onclick="Close">Abbrechen</button>
+        <button type="submit" form="catering-import-form" disabled="@_reading">@(_reading ? "Wird eingelesen…" : "Übernehmen")</button>
     </Footer>
 </FormDialog>

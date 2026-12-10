@@ -1,4 +1,5 @@
 window.gamenight = {
+    streamImportText: element => new Blob([element.value || " "]),
     scrollToSignup: element => {
         element.scrollIntoView({ behavior: "instant", block: "start" });
         element.focus({ preventScroll: true });
