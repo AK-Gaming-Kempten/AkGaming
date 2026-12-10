@@ -4,6 +4,8 @@ namespace AkGaming.Gamenight.Shared.Components;
 
 public partial class FormDialog : ComponentBase
 {
+    private readonly string _titleId = $"gamenight-dialog-title-{Guid.NewGuid():N}";
+
     [Parameter] public bool Compact { get; set; }
     [Parameter] public string? Class { get; set; }
     [Parameter] public string Eyebrow { get; set; } = "Game Night";

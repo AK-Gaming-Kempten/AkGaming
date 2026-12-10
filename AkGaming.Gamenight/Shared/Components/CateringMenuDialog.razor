@@ -7,22 +7,33 @@
 }
 else if (_itemDraft is not null)
 {
-    <FormDialog Title="Gericht bearbeiten" OnClose="CloseEditor">
-        <ChildContent>
-            <EditForm Model="_itemDraft" OnValidSubmit="SaveItem" id="catering-item-form"><DataAnnotationsValidator /><ValidationSummary />
-                <p>@Path(_itemDraft.CategoryId)</p>
-                <label>Name<InputText @bind-Value="_itemDraft.Name" /></label><label>Beschreibung<InputTextArea @bind-Value="_itemDraft.Description" /></label>
-                <label>Preis in Euro<InputNumber @bind-Value="ItemPrice" min="0" max="1000" step="0.01" /></label>
-                <CateringSwitch Label="Bestellbar" @bind-Value="_itemDraft.Available" />
-                <CateringSwitch Label="Für Frühbucherrabatt berechtigt" @bind-Value="_itemDraft.DiscountEligible" />
-                @if (_itemDraft.DiscountEligible) { <label>Abweichender Rabatt in Euro (leer = Standard)<InputNumber @bind-Value="ItemDiscount" placeholder="@DefaultDiscountPlaceholder" min="0" max="1000" step="0.01" /></label> }
-                <fieldset><legend>Symbol</legend><div class="catering-icon-picker">@foreach (var icon in CateringIcons.All) { <button type="button" class="secondary @(_itemDraft.Icon == icon ? "selected" : "")" aria-pressed="@(_itemDraft.Icon == icon)" @onclick="() => _itemDraft.Icon = icon"><CateringIcon Kind="@icon" />@IconName(icon)</button> }</div></fieldset>
-                <CateringOptionGroupsEditor Groups="_itemDraft.OptionGroups" />
-                @if (_itemError is not null) { <p class="error" role="alert">@_itemError</p> }
-            </EditForm>
-        </ChildContent>
-        <Footer><button class="secondary" @onclick="CloseEditor">Abbrechen</button><button type="submit" form="catering-item-form">Übernehmen</button></Footer>
-    </FormDialog>
+    <div hidden="@_showOptions">
+        <FormDialog Title="Gericht bearbeiten" OnClose="CloseEditor">
+            <ChildContent>
+                <EditForm Model="_itemDraft" OnValidSubmit="SaveItem" id="catering-item-form"><DataAnnotationsValidator /><ValidationSummary />
+                    <div class="section-heading">
+                        <p>@Path(_itemDraft.CategoryId)</p>
+                        <button type="button" class="secondary" @ref="_optionsButton" @onclick="OpenOptions">
+                            Bestelloptionen (@_itemDraft.OptionGroups.Count)
+                        </button>
+                    </div>
+                    <label>Name<InputText @bind-Value="_itemDraft.Name" /></label><label>Beschreibung<InputTextArea @bind-Value="_itemDraft.Description" /></label>
+                    <label>Preis in Euro<InputNumber @bind-Value="ItemPrice" min="0" max="1000" step="0.01" /></label>
+                    <CateringSwitch Label="Bestellbar" @bind-Value="_itemDraft.Available" />
+                    <CateringSwitch Label="Für Frühbucherrabatt berechtigt" @bind-Value="_itemDraft.DiscountEligible" />
+                    @if (_itemDraft.DiscountEligible) { <label>Abweichender Rabatt in Euro (leer = Standard)<InputNumber @bind-Value="ItemDiscount" placeholder="@DefaultDiscountPlaceholder" min="0" max="1000" step="0.01" /></label> }
+                    <fieldset><legend>Symbol</legend><div class="catering-icon-picker">@foreach (var icon in CateringIcons.All) { <button type="button" class="secondary @(_itemDraft.Icon == icon ? "selected" : "")" aria-pressed="@(_itemDraft.Icon == icon)" @onclick="() => _itemDraft.Icon = icon"><CateringIcon Kind="@icon" />@IconName(icon)</button> }</div></fieldset>
+                    @if (_itemError is not null) { <p class="error" role="alert">@_itemError</p> }
+                </EditForm>
+            </ChildContent>
+            <Footer><button class="secondary" @onclick="CloseEditor">Abbrechen</button><button type="submit" form="catering-item-form">Übernehmen</button></Footer>
+        </FormDialog>
+    </div>
+    @if (_showOptions)
+    {
+        <CateringOptionGroupsEditor Groups="_itemDraft.OptionGroups" ItemName="@_itemDraft.Name"
+                                    OnApply="ApplyOptions" OnClose="CloseOptions" />
+    }
 }
 else if (_showImport)
 {

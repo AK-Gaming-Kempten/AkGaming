@@ -12,7 +12,8 @@ public partial class CateringMenuDialog
     private CateringItem? _itemDraft;
     private Guid? _selected, _deleteCategory;
     private string? _error, _importError, _importStatus, _exportText, _itemError;
-    private bool _busy, _showImport;
+    private bool _busy, _showImport, _showOptions, _restoreOptionsFocus;
+    private ElementReference _optionsButton;
     private decimal DefaultDiscount { get => _menu!.DefaultDiscountCents / 100m; set => _menu!.DefaultDiscountCents = ToCents(value); }
     private decimal ItemPrice { get => _itemDraft!.PriceCents / 100m; set => _itemDraft!.PriceCents = ToCents(value); }
     private decimal? ItemDiscount { get => _itemDraft!.DiscountOverrideCents / 100m; set => _itemDraft!.DiscountOverrideCents = value is null ? null : ToCents(value.Value); }
@@ -39,6 +40,27 @@ public partial class CateringMenuDialog
     }
     private void CreateItem(Guid categoryId) => _itemDraft = new() { CategoryId = categoryId, Position = _menu!.Items.Count };
     private void EditItem(CateringItem item) => _itemDraft = Copy(item);
+    private void OpenOptions() => _showOptions = true;
+    private void CloseOptions()
+    {
+        _showOptions = false;
+        _restoreOptionsFocus = true;
+    }
+
+    private void ApplyOptions(List<CateringOptionGroup> groups)
+    {
+        _itemDraft!.OptionGroups = groups;
+        _itemError = null;
+        CloseOptions();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!_restoreOptionsFocus) return;
+        _restoreOptionsFocus = false;
+        await _optionsButton.FocusAsync();
+    }
+
     private void SaveItem()
     {
         _itemError = CateringOptionGroup.Validate(_itemDraft!.OptionGroups);
@@ -96,6 +118,7 @@ public partial class CateringMenuDialog
         _categoryDraft = null;
         _itemDraft = null;
         _itemError = null;
+        _showOptions = false;
         _deleteCategory = null;
         _showImport = false;
         _importError = null;

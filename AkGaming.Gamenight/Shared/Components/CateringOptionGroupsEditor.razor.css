@@ -1,0 +1,64 @@
+.option-meal-name {
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.option-groups-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .5rem .75rem;
+}
+
+.option-groups-toolbar p {
+    flex: 1 1 12rem;
+    margin: 0;
+}
+
+.option-groups,
+.option-choices {
+    list-style: none;
+    padding: 0;
+}
+
+.option-groups {
+    margin: .75rem 0 0;
+}
+
+.option-group {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    gap: .5rem;
+    padding: .65rem 0;
+    border-top: 1px solid var(--color-border-subtle);
+    overflow-wrap: anywhere;
+}
+
+.option-choices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .2rem .5rem;
+    margin: .2rem 0 0;
+}
+
+.option-choices li + li::before {
+    content: "";
+    display: inline-block;
+    height: .65em;
+    margin-inline-end: .5rem;
+    border-inline-start: 1px solid var(--color-border-subtle);
+}
+
+#catering-option-group-form small {
+    font-weight: 400;
+}
+
+#catering-option-group-form label:last-child {
+    margin-bottom: 0;
+}
+
+.option-group-error {
+    color: light-dark(#a62c35, #ef939b);
+}
