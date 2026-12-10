@@ -8,6 +8,9 @@ public static class CateringIcons
 }
 public sealed class CateringMenu
 {
+    public const int MaxCategories = 200;
+    public const int MaxItems = 1000;
+
     public Guid EventId { get; set; }
     public Guid Version { get; set; }
     public bool OrdersOpen { get; set; }

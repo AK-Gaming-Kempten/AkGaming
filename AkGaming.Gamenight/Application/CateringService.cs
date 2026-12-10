@@ -53,7 +53,8 @@ public sealed class CateringService(IGamenightStore store, IGamenightService reg
     {
         Require(actor.Has(Permissions.Events), 403, "Keine Berechtigung zur Menüverwaltung.");
         Validate(menu);
-        Require(menu.Categories.Count <= 200 && menu.Items.Count <= 1000, 400, "Das Menü ist zu groß.");
+        Require(menu.Categories.Count <= CateringMenu.MaxCategories && menu.Items.Count <= CateringMenu.MaxItems,
+            400, "Das Menü ist zu groß.");
         Require(menu.Categories.Select(c => c.Id).Distinct().Count() == menu.Categories.Count
             && menu.Items.Select(i => i.Id).Distinct().Count() == menu.Items.Count, 400, "Doppelte Menüeinträge.");
         var categories = menu.Categories.ToDictionary(c => c.Id);

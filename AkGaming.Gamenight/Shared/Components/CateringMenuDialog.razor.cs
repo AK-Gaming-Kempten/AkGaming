@@ -11,8 +11,8 @@ public partial class CateringMenuDialog
     private CateringCategory? _categoryDraft;
     private CateringItem? _itemDraft;
     private Guid? _selected, _deleteCategory;
-    private string? _error;
-    private bool _busy;
+    private string? _error, _importError, _importStatus, _exportText;
+    private bool _busy, _showImport;
     private decimal DefaultDiscount { get => _menu!.DefaultDiscountCents / 100m; set => _menu!.DefaultDiscountCents = ToCents(value); }
     private decimal ItemPrice { get => _itemDraft!.PriceCents / 100m; set => _itemDraft!.PriceCents = ToCents(value); }
     private decimal? ItemDiscount { get => _itemDraft!.DiscountOverrideCents / 100m; set => _itemDraft!.DiscountOverrideCents = value is null ? null : ToCents(value.Value); }
@@ -40,7 +40,59 @@ public partial class CateringMenuDialog
     private void CreateItem(Guid categoryId) => _itemDraft = new() { CategoryId = categoryId, Position = _menu!.Items.Count };
     private void EditItem(CateringItem item) => _itemDraft = Copy(item);
     private void SaveItem() { _menu!.Items.RemoveAll(i => i.Id == _itemDraft!.Id); _menu.Items.Add(_itemDraft!); _itemDraft = null; }
-    private void CloseEditor() { _categoryDraft = null; _itemDraft = null; _deleteCategory = null; }
+    private void OpenImport() => _showImport = true;
+    private void OpenExport()
+    {
+        if (!_busy && _menu is { Categories.Count: > 0 } menu)
+            _exportText = CateringItemText.Format(menu);
+    }
+
+    private void ImportText(string text)
+    {
+        if (_menu is null || !_showImport) return;
+
+        var (additions, error) = CateringItemText.Parse(text, _menu, _selected);
+        _importError = error;
+        if (additions is null) return;
+
+        foreach (var group in additions.Categories.GroupBy(category => category.ParentId))
+        {
+            var siblings = _menu.Categories.Where(category => category.ParentId == group.Key).OrderBy(category => category.Position);
+            var position = 0;
+            foreach (var category in siblings.Concat(group))
+                category.Position = position++;
+        }
+
+        foreach (var group in additions.Items.GroupBy(item => item.CategoryId))
+        {
+            var siblings = _menu.Items.Where(item => item.CategoryId == group.Key).OrderBy(item => item.Position);
+            var position = 0;
+            foreach (var item in siblings.Concat(group))
+                item.Position = position++;
+        }
+
+        _menu.Categories.AddRange(additions.Categories);
+        _menu.Items.AddRange(additions.Items);
+        _selected ??= _menu.Categories.FirstOrDefault()?.Id;
+        var counts = new List<string>();
+        if (additions.Categories.Count > 0)
+            counts.Add(additions.Categories.Count == 1 ? "1 Kategorie" : $"{additions.Categories.Count} Kategorien");
+        if (additions.Items.Count > 0)
+            counts.Add(additions.Items.Count == 1 ? "1 Gericht" : $"{additions.Items.Count} Gerichte");
+        _importStatus = counts.Count == 0
+            ? "Der Import enthält keine neuen Kategorien oder Gerichte."
+            : $"{string.Join(" und ", counts)} hinzugefügt. Klicke auf Speichern, um die Speisekarte zu aktualisieren.";
+        CloseEditor();
+    }
+    private void CloseEditor()
+    {
+        _categoryDraft = null;
+        _itemDraft = null;
+        _deleteCategory = null;
+        _showImport = false;
+        _importError = null;
+        _exportText = null;
+    }
     private void DeleteCategory()
     {
         var deleted = new HashSet<Guid> { _deleteCategory!.Value };

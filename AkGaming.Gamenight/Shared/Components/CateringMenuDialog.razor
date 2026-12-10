@@ -22,6 +22,15 @@ else if (_itemDraft is not null)
         <Footer><button class="secondary" @onclick="CloseEditor">Abbrechen</button><button type="submit" form="catering-item-form">Übernehmen</button></Footer>
     </FormDialog>
 }
+else if (_showImport)
+{
+    <CateringItemImportDialog LegacyCategoryPath="@(_selected is { } id ? Path(id) : null)"
+                              Error="@_importError" OnImport="ImportText" OnClose="CloseEditor" />
+}
+else if (_exportText is not null)
+{
+    <CateringItemExportDialog Text="@_exportText" OnClose="CloseEditor" />
+}
 else if (_deleteCategory is { } deleteId)
 {
     <FormDialog Compact="true" Title="Kategorie entfernen" OnClose="CloseEditor">
@@ -36,7 +45,16 @@ else if (_menu is not null)
             <CateringSwitch Label="Bestellungen freigeben" @bind-Value="_menu.OrdersOpen" />
             <label>Standard-Frühbucherrabatt in Euro<input type="number" min="0" max="1000" step="0.01" @bind="DefaultDiscount" /></label>
             <p class="muted">Eine Portion pro Person erhält automatisch den höchsten verfügbaren Rabatt. Preise und Rabatte bestehender Bestellungen bleiben gespeichert.</p>
-            <div class="section-heading catering-tree-toolbar"><h4>Speisekarte</h4><div class="toolbar"><button type="button" class="secondary" @onclick="() => CreateCategory(null)">+ Kategorie</button><button type="button" disabled="@(_selected is null)" @onclick="() => CreateItem(_selected!.Value)">+ Gericht</button></div></div>
+            <div class="section-heading catering-tree-toolbar">
+                <h4>Speisekarte</h4>
+                <div class="toolbar">
+                    <button type="button" class="secondary" @onclick="() => CreateCategory(null)">+ Kategorie</button>
+                    <button type="button" class="secondary" disabled="@_busy" @onclick="OpenImport">Speisekarte importieren</button>
+                    <button type="button" class="secondary" disabled="@(_busy || _menu.Categories.Count == 0)" @onclick="OpenExport">Speisekarte exportieren</button>
+                    <button type="button" disabled="@(_selected is null)" @onclick="() => CreateItem(_selected!.Value)">+ Gericht</button>
+                </div>
+            </div>
+            @if (_importStatus is not null) { <p role="status">@_importStatus</p> }
             <CateringMenuTree Menu="_menu" Selected="_selected" SelectedChanged="id => _selected = id" EditCategory="EditCategory" CreateCategory="CreateCategory" CreateItem="CreateItem" DeleteCategory="id => _deleteCategory = id" EditItem="EditItem" />
             @if (_error is not null) { <p class="error" role="alert">@_error</p> }
         </ChildContent>

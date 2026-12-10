@@ -1,0 +1,31 @@
+<FormDialog Title="Speisekarte importieren" OnClose="OnClose">
+    <ChildContent>
+        <div id="catering-import-format">
+            <p>Füge JSON mit <code>categories</code> und den zugehörigen <code>items</code> ein. Gleichnamige Kategorien auf derselben Ebene werden wiederverwendet.</p>
+            <details>
+                <summary>Format und Beispiel</summary>
+                <pre><code>@Example</code></pre>
+                <p>Kategorien können weitere <code>categories</code> enthalten. Für Gerichte sind <code>name</code> und <code>priceEuro</code> Pflichtfelder. Verwende in JSON einen Dezimalpunkt.</p>
+                <p>Verfügbare Symbole sind @IconNames. Ohne Angabe gilt <code>meal</code>. <code>available</code> und <code>discountEligible</code> sind standardmäßig <code>true</code>. Mit <code>discountOverrideEuro</code> kannst du den Frühbucherrabatt pro Gericht festlegen. <code>null</code> übernimmt den Standardrabatt.</p>
+                @if (LegacyCategoryPath is not null)
+                {
+                    <p>Zeilen im Format <code>Name | Preis | Beschreibung</code> werden in <strong>@LegacyCategoryPath</strong> eingefügt.</p>
+                }
+            </details>
+        </div>
+        <form id="catering-import-form" @onsubmit="Import" @onsubmit:preventDefault>
+            <label for="catering-import-text">Importtext</label>
+            <textarea id="catering-import-text" rows="8" @bind="_text" @bind:event="oninput"
+                      aria-describedby="catering-import-format @(Error is null ? null : "catering-import-error")"
+                      aria-invalid="@(Error is null ? "false" : "true")"></textarea>
+        </form>
+        @if (Error is not null)
+        {
+            <p id="catering-import-error" class="error" role="alert">@Error</p>
+        }
+    </ChildContent>
+    <Footer>
+        <button type="button" class="secondary" @onclick="OnClose">Abbrechen</button>
+        <button type="submit" form="catering-import-form">Übernehmen</button>
+    </Footer>
+</FormDialog>

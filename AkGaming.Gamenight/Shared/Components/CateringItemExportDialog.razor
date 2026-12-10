@@ -1,0 +1,14 @@
+<FormDialog Title="Speisekarte exportieren" OnClose="OnClose">
+    <ChildContent>
+        <label for="catering-export-text">Kategorien und Gerichte als JSON</label>
+        <textarea id="catering-export-text" rows="8" readonly>@Text</textarea>
+        @if (_status is not null)
+        {
+            <p role="status">@_status</p>
+        }
+    </ChildContent>
+    <Footer>
+        <button type="button" class="secondary" @onclick="OnClose">Schließen</button>
+        <button type="button" @onclick="Copy">Text kopieren</button>
+    </Footer>
+</FormDialog>
