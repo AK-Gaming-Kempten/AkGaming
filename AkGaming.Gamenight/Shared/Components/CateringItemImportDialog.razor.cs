@@ -24,7 +24,13 @@ public partial class CateringItemImportDialog
                   "icon": "pizza",
                   "available": true,
                   "discountEligible": true,
-                  "discountOverrideEuro": 1.50
+                  "discountOverrideEuro": 1.50,
+                  "optionGroups": [
+                    {
+                      "name": "Schärfe",
+                      "choices": ["Mild", "Scharf"]
+                    }
+                  ]
                 }
               ]
             }

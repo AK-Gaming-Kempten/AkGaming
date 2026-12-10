@@ -40,6 +40,26 @@ public sealed class CateringRenderingTests
         Assert.That(html, Does.Contain("<td>5</td><td>2</td>"));
         Assert.That(html, Does.Contain("Achtung: unbezahlte Bestellungen enthalten."));
     }
+    [Test, Description("The supplier overview totals each option combination separately for the same menu item.")]
+    public async Task SupplierOverviewSeparatesOptionCombinations()
+    {
+        // Arrange
+        Line.SelectedOptions = [new("Schärfe", "Nicht scharf")];
+        Account.Lines.Add(new CateringLine
+        {
+            ItemId = Line.ItemId, ItemName = Line.ItemName, CategoryName = Line.CategoryName,
+            Quantity = 2, Paid = true, SelectedOptions = [new("Schärfe", "Scharf")]
+        });
+
+        // Act
+        var html = await Render<CateringSupplierOverview>(new() { ["Accounts"] = new List<CateringView> { Account } });
+
+        // Assert
+        Assert.That(html, Does.Contain("Schärfe: Nicht scharf"));
+        Assert.That(html, Does.Contain("Schärfe: Scharf"));
+        Assert.That(html, Does.Contain("<td>3</td><td>0</td>"));
+        Assert.That(html, Does.Contain("<td>2</td><td>2</td>"));
+    }
     [Test, Description("The collection button is visibly disabled for unpaid orders and meal SVG artwork is rendered.")]
     public async Task UnpaidCollectionIsDisabled()
     {

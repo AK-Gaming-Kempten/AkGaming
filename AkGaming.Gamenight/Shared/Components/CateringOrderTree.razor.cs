@@ -7,4 +7,5 @@ public partial class CateringOrderTree
     [Parameter] public Guid? ParentId { get; set; }
     [Parameter] public Dictionary<Guid, int> Quantities { get; set; } = [];
     [Parameter] public EventCallback<CateringQuantity> QuantityChanged { get; set; }
+    [Parameter] public EventCallback<CateringItem> ChooseOptions { get; set; }
 }

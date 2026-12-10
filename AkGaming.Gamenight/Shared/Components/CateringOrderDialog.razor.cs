@@ -8,39 +8,94 @@ public partial class CateringOrderDialog
     [Parameter, EditorRequired] public CateringView Account { get; set; } = default!;
     [Parameter] public EventCallback OnClose { get; set; }
     [Parameter] public EventCallback Changed { get; set; }
-    private readonly Dictionary<Guid, int> _quantities = [];
+    private sealed record DraftLine(CateringItem Item, CateringQuantity Request, string Options)
+    {
+        public int Subtotal => Item.PriceCents * Request.Quantity;
+    }
+
+    private readonly Dictionary<(Guid ItemId, string OptionKey), DraftLine> _selection = [];
     private readonly string _selectionId = $"catering-selection-{Guid.NewGuid():N}";
     private bool _acknowledged, _busy, _selectionExpanded;
     private string? _error;
+    private CateringItem? _configuredItem;
+    private Dictionary<Guid, int> SimpleQuantities => _selection.Values.Where(line => line.Options.Length == 0)
+        .ToDictionary(line => line.Item.Id, line => line.Request.Quantity);
     private string PortionCount
     {
         get
         {
-            var count = _quantities.Values.Sum();
+            var count = _selection.Values.Sum(line => line.Request.Quantity);
             return count == 1 ? "1 Portion" : $"{count} Portionen";
         }
     }
 
     private void ToggleSelection() => _selectionExpanded = !_selectionExpanded;
     private static string Money(int cents) => (cents / 100m).ToString("C", System.Globalization.CultureInfo.GetCultureInfo("de-DE"));
-    private int Quantity(Guid id) => _quantities.GetValueOrDefault(id);
-    private void SetQuantity(Guid id, int quantity)
+    private void OpenOptions(CateringItem item)
     {
-        if (quantity > 0 && Quantity(id) == 0 && _quantities.Count(q => q.Value > 0) >= 100)
-        { _error = "Maximal 100 verschiedene Gerichte pro Bestellung."; return; }
-        var value = Math.Clamp(quantity, 0, 100);
-        var gross = Account.Lines.Sum(l => (long)l.UnitPriceCents * l.Quantity)
-            + Menu.Items.Sum(i => (long)i.PriceCents * (i.Id == id ? value : Quantity(i.Id)));
-        if (gross > 100_000_000) { _error = "Maximaler Bestellwert überschritten."; return; }
-        _quantities[id] = value; _error = null;
+        if (_busy) return;
+        _error = null;
+        _configuredItem = item;
     }
-    private void ChangeQuantity(CateringQuantity quantity) => SetQuantity(quantity.ItemId, quantity.Quantity);
-    private int NewSubtotal => Menu.Items.Sum(i => i.PriceCents * Quantity(i.Id));
+
+    private void CloseOptions()
+    {
+        _configuredItem = null;
+        _error = null;
+    }
+
+    private void AddConfigured(CateringQuantity quantity)
+    {
+        if (_configuredItem?.Id != quantity.ItemId) return;
+        var existing = _selection.GetValueOrDefault((quantity.ItemId, quantity.OptionKey));
+        if (SetQuantity(quantity with { Quantity = quantity.Quantity + (existing?.Request.Quantity ?? 0) }))
+            CloseOptions();
+    }
+
+    private bool SetQuantity(CateringQuantity quantity)
+    {
+        if (_busy) return false;
+        var key = (quantity.ItemId, quantity.OptionKey);
+        _error = null;
+        if (quantity.Quantity == 0)
+        {
+            _selection.Remove(key);
+            return true;
+        }
+
+        if (quantity.Quantity > 100)
+        {
+            _error = "Maximal 100 Portionen pro Auswahl.";
+            return false;
+        }
+        if (_selection.Count >= 100 && !_selection.ContainsKey(key))
+        {
+            _error = "Maximal 100 verschiedene Bestellpositionen.";
+            return false;
+        }
+
+        var item = Menu.Items.Single(i => i.Id == quantity.ItemId);
+        var choices = item.SelectOptions(quantity.OptionChoices);
+        if (choices is null) return false;
+        var line = new DraftLine(item, quantity, CateringOptionSelection.Describe(choices));
+        var gross = Account.Lines.Sum(l => (long)l.UnitPriceCents * l.Quantity)
+            + _selection.Where(entry => entry.Key != key).Sum(entry => (long)entry.Value.Subtotal) + line.Subtotal;
+        if (gross > 100_000_000)
+        {
+            _error = "Maximaler Bestellwert überschritten.";
+            return false;
+        }
+
+        _selection[key] = line;
+        return true;
+    }
+    private void ChangeQuantity(CateringQuantity quantity) => SetQuantity(quantity);
+    private int NewSubtotal => _selection.Values.Sum(line => line.Subtotal);
     private int PreviewDiscount => !Account.DiscountEligible || Account.Lines.Any(l => l.Paid && l.DiscountApplied) ? 0 :
         Account.Lines.Where(l => !l.Paid).Select(l => l.PossibleDiscountCents)
-        .Concat(Menu.Items.Where(i => Quantity(i.Id) > 0 && i.DiscountEligible).Select(i => Math.Min(i.PriceCents, i.DiscountOverrideCents ?? Menu.DefaultDiscountCents))).DefaultIfEmpty(0).Max();
+        .Concat(_selection.Values.Select(line => line.Item).Where(i => i.DiscountEligible).Select(i => Math.Min(i.PriceCents, i.DiscountOverrideCents ?? Menu.DefaultDiscountCents))).DefaultIfEmpty(0).Max();
     private int PreviewTotal => Account.Lines.Where(l => !l.Paid).Sum(l => l.UnitPriceCents * l.Quantity)
-        + Menu.Items.Sum(i => i.PriceCents * Quantity(i.Id)) - PreviewDiscount;
+        + NewSubtotal - PreviewDiscount;
     private async Task Close() { if (!_busy) await OnClose.InvokeAsync(); }
     private async Task Submit()
     {
@@ -50,7 +105,7 @@ public partial class CateringOrderDialog
         {
             await Client.SendAsync<CateringView>(HttpMethod.Post, $"api/catering/orders/{Account.RegistrationId}",
                 new PlaceCateringOrder(Menu.EventId, Menu.Version, Account.Version,
-                    _quantities.Where(q => q.Value > 0).Select(q => new CateringQuantity(q.Key, q.Value)).ToList(), _acknowledged));
+                    _selection.Values.Select(line => line.Request).ToList(), _acknowledged));
             await Changed.InvokeAsync();
         }
         catch (HttpRequestException ex) { _error = ex.Message; }

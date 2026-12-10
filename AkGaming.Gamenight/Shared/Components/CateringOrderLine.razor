@@ -1,6 +1,8 @@
 <div class="catering-order-line @(Line.Paid ? "" : "catering-unpaid")">
     <CateringIcon Kind="@Line.Icon" />
-    <div><strong>@Line.Quantity × @Line.ItemName</strong><small>@Line.CategoryName · @Line.OrderedAt.ToLocalTime().ToString("dd.MM. HH:mm")</small>
+    <div><strong>@Line.Quantity × @Line.ItemName</strong>
+        @if (Line.SelectedOptions.Count > 0) { <small>@Line.OptionDescription</small> }
+        <small>@Line.CategoryName · @Line.OrderedAt.ToLocalTime().ToString("dd.MM. HH:mm")</small>
         <span>@Money(Line.TotalCents) @if (Line.DiscountApplied) { <small>inkl. @Money(Line.DiscountCents) Frühbucherrabatt</small> }</span>
         <div class="badges"><span class="@(Line.Paid ? "" : "catering-unpaid-badge")">@(Line.Paid ? "Bezahlt" : "UNBEZAHLT")</span><span>@Line.CollectedQuantity / @Line.Quantity abgeholt</span></div>
     </div>

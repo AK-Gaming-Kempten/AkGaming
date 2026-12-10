@@ -17,7 +17,9 @@
         <div class="catering-table-scroll"><table class="catering-table"><thead><tr><th>Person</th><th>Gericht</th><th>Menge</th><th>Preis</th><th>Zahlung</th><th>Abholung</th></tr></thead><tbody>
             @foreach (var row in Filtered)
             {
-                <tr class="@(row.Line.Paid ? "" : "catering-unpaid")"><td><button class="secondary" @onclick="() => _selected = row.Account.RegistrationId">@row.Account.Person</button>@if (row.Account.Cancelled) { <small>ANMELDUNG STORNIERT</small> }</td><td>@row.Line.ItemName</td><td>@row.Line.Quantity</td><td>@Money(row.Line.TotalCents)</td><td><span class="@(row.Line.Paid ? "" : "catering-unpaid-badge")">@(row.Line.Paid ? "Bezahlt" : "UNBEZAHLT")</span></td><td>
+                <tr class="@(row.Line.Paid ? "" : "catering-unpaid")"><td><button class="secondary" @onclick="() => _selected = row.Account.RegistrationId">@row.Account.Person</button>@if (row.Account.Cancelled) { <small>ANMELDUNG STORNIERT</small> }</td><td>@row.Line.ItemName
+                    @if (row.Line.SelectedOptions.Count > 0) { <small>@row.Line.OptionDescription</small> }
+                    </td><td>@row.Line.Quantity</td><td>@Money(row.Line.TotalCents)</td><td><span class="@(row.Line.Paid ? "" : "catering-unpaid-badge")">@(row.Line.Paid ? "Bezahlt" : "UNBEZAHLT")</span></td><td>
                     <span>@row.Line.CollectedQuantity / @row.Line.Quantity</span>
                     @if (_staff && row.Line.CollectedQuantity < row.Line.Quantity) { <button disabled="@(!row.Line.Paid || _busy)" title="@(row.Line.Paid ? "Restliche Menge abholen" : "Zuerst bezahlen")" @onclick="() => Collect(row.Account, row.Line)">Abgeholt</button> }
                 </td></tr>

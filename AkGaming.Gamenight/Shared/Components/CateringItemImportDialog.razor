@@ -7,6 +7,7 @@
                 <pre><code>@Example</code></pre>
                 <p>Kategorien können weitere <code>categories</code> enthalten. Für Gerichte sind <code>name</code> und <code>priceEuro</code> Pflichtfelder. Verwende in JSON einen Dezimalpunkt.</p>
                 <p>Verfügbare Symbole sind @IconNames. Ohne Angabe gilt <code>meal</code>. <code>available</code> und <code>discountEligible</code> sind standardmäßig <code>true</code>. Mit <code>discountOverrideEuro</code> kannst du den Frühbucherrabatt pro Gericht festlegen. <code>null</code> übernimmt den Standardrabatt.</p>
+                <p><code>optionGroups</code> enthält Gruppen mit <code>name</code> und <code>choices</code>, einer Liste von mindestens zwei Auswahlmöglichkeiten. Bei der Bestellung wird pro Gruppe eine Möglichkeit gewählt.</p>
                 @if (LegacyCategoryPath is not null)
                 {
                     <p>Zeilen im Format <code>Name | Preis | Beschreibung</code> werden in <strong>@LegacyCategoryPath</strong> eingefügt.</p>

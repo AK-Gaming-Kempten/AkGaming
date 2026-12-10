@@ -1,0 +1,33 @@
+<details open="@(Groups.Count > 0)">
+    <summary>Bestelloptionen (@Groups.Count)</summary>
+    <p class="muted">Pro Gruppe wird bei der Bestellung eine Möglichkeit ausgewählt.</p>
+    @foreach (var group in Groups)
+    {
+        <fieldset @key="group">
+            <legend>Optionsgruppe</legend>
+            <div class="toolbar">
+                <label>Gruppenname
+                    <InputText @bind-Value="group.Name" maxlength="@CateringOptionGroup.MaxNameLength" />
+                </label>
+                <ContextMenu AriaLabel="Optionsgruppe verwalten">
+                    <ContextMenuItem Text="Auswahlmöglichkeit hinzufügen" IsDisabled="@(group.Choices.Count >= CateringOptionGroup.MaxChoices)" OnClick="() => AddChoice(group)" />
+                    <ContextMenuItem Text="Gruppe entfernen" IsDestructive="true" OnClick="() => RemoveGroup(group)" />
+                </ContextMenu>
+            </div>
+            @for (var index = 0; index < group.Choices.Count; index++)
+            {
+                var choiceIndex = index;
+                <div class="toolbar">
+                    <label>Auswahlmöglichkeit
+                        <input @bind:get="group.Choices[choiceIndex]" @bind:set='value => group.Choices[choiceIndex] = value ?? ""'
+                               maxlength="@CateringOptionGroup.MaxNameLength" />
+                    </label>
+                    <ContextMenu AriaLabel="Auswahlmöglichkeit verwalten" OpenUpward="true">
+                        <ContextMenuItem Text="Auswahlmöglichkeit entfernen" IsDestructive="true" OnClick="() => RemoveChoice(group, choiceIndex)" />
+                    </ContextMenu>
+                </div>
+            }
+        </fieldset>
+    }
+    <button type="button" class="secondary" disabled="@(Groups.Count >= CateringOptionGroup.MaxGroups)" @onclick="AddGroup">Optionsgruppe hinzufügen</button>
+</details>

@@ -5,9 +5,9 @@
         <div class="catering-order-branch">
             @foreach (var item in Menu.Items.Where(i => i.CategoryId == category.Id && i.Available).OrderBy(i => i.Position).ThenBy(i => i.Name))
             {
-                <CateringMealCard @key="item.Id" Item="item" DefaultDiscountCents="Menu.DefaultDiscountCents" Quantity="Quantities.GetValueOrDefault(item.Id)" QuantityChanged="q => QuantityChanged.InvokeAsync(new CateringQuantity(item.Id, q))" />
+                <CateringMealCard @key="item.Id" Item="item" DefaultDiscountCents="Menu.DefaultDiscountCents" Quantity="Quantities.GetValueOrDefault(item.Id)" QuantityChanged="q => QuantityChanged.InvokeAsync(new CateringQuantity(item.Id, q))" ChooseOptions="ChooseOptions" />
             }
-            <CateringOrderTree Menu="Menu" ParentId="category.Id" Quantities="Quantities" QuantityChanged="QuantityChanged" />
+            <CateringOrderTree Menu="Menu" ParentId="category.Id" Quantities="Quantities" QuantityChanged="QuantityChanged" ChooseOptions="ChooseOptions" />
         </div>
     </details>
 }

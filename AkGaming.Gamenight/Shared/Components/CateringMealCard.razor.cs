@@ -7,5 +7,6 @@ public partial class CateringMealCard
     [Parameter] public int DefaultDiscountCents { get; set; }
     [Parameter] public int Quantity { get; set; }
     [Parameter] public EventCallback<int> QuantityChanged { get; set; }
+    [Parameter] public EventCallback<CateringItem> ChooseOptions { get; set; }
     private static string Money(int cents) => (cents / 100m).ToString("C", System.Globalization.CultureInfo.GetCultureInfo("de-DE"));
 }

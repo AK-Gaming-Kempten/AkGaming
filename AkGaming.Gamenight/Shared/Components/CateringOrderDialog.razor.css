@@ -1,0 +1,9 @@
+.catering-selection .counter-controls {
+    justify-content: flex-end;
+    margin-top: .25rem;
+}
+
+.catering-selection small.muted {
+    display: block;
+    overflow-wrap: anywhere;
+}

@@ -11,7 +11,7 @@ public partial class CateringMenuDialog
     private CateringCategory? _categoryDraft;
     private CateringItem? _itemDraft;
     private Guid? _selected, _deleteCategory;
-    private string? _error, _importError, _importStatus, _exportText;
+    private string? _error, _importError, _importStatus, _exportText, _itemError;
     private bool _busy, _showImport;
     private decimal DefaultDiscount { get => _menu!.DefaultDiscountCents / 100m; set => _menu!.DefaultDiscountCents = ToCents(value); }
     private decimal ItemPrice { get => _itemDraft!.PriceCents / 100m; set => _itemDraft!.PriceCents = ToCents(value); }
@@ -39,7 +39,14 @@ public partial class CateringMenuDialog
     }
     private void CreateItem(Guid categoryId) => _itemDraft = new() { CategoryId = categoryId, Position = _menu!.Items.Count };
     private void EditItem(CateringItem item) => _itemDraft = Copy(item);
-    private void SaveItem() { _menu!.Items.RemoveAll(i => i.Id == _itemDraft!.Id); _menu.Items.Add(_itemDraft!); _itemDraft = null; }
+    private void SaveItem()
+    {
+        _itemError = CateringOptionGroup.Validate(_itemDraft!.OptionGroups);
+        if (_itemError is not null) return;
+        _menu!.Items.RemoveAll(i => i.Id == _itemDraft.Id);
+        _menu.Items.Add(_itemDraft);
+        _itemDraft = null;
+    }
     private void OpenImport() => _showImport = true;
     private void OpenExport()
     {
@@ -88,6 +95,7 @@ public partial class CateringMenuDialog
     {
         _categoryDraft = null;
         _itemDraft = null;
+        _itemError = null;
         _deleteCategory = null;
         _showImport = false;
         _importError = null;

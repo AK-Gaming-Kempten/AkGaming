@@ -53,7 +53,8 @@ public sealed class CateringItemExportTests
             Icon = "pizza",
             Available = false,
             DiscountEligible = false,
-            DiscountOverrideCents = 175
+            DiscountOverrideCents = 175,
+            OptionGroups = [new() { Name = "Schärfe", Choices = ["Nicht scharf", "Scharf"] }]
         };
         var menu = new CateringMenu { Categories = [parent, child], Items = [source] };
 
@@ -73,5 +74,8 @@ public sealed class CateringItemExportTests
         Assert.That(item.CategoryId, Is.EqualTo(importedChild.Id));
         Assert.That((item.Name, item.PriceCents, item.Description, item.Icon, item.Available, item.DiscountEligible, item.DiscountOverrideCents),
             Is.EqualTo((source.Name, source.PriceCents, source.Description, source.Icon, source.Available, source.DiscountEligible, source.DiscountOverrideCents)));
+        var options = item.OptionGroups.Single();
+        Assert.That(options.Name, Is.EqualTo("Schärfe"));
+        Assert.That(options.Choices, Is.EqualTo(new[] { "Nicht scharf", "Scharf" }));
     }
 }

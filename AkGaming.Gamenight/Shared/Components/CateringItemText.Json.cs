@@ -35,7 +35,8 @@ internal static partial class CateringItemText
                 Icon = item.Icon,
                 Available = item.Available,
                 DiscountEligible = item.DiscountEligible,
-                DiscountOverrideEuro = item.DiscountOverrideCents / 100m
+                DiscountOverrideEuro = item.DiscountOverrideCents / 100m,
+                OptionGroups = item.OptionGroups.Count == 0 ? null : item.OptionGroups
             }).ToList();
             return new TextCategory
             {
@@ -120,8 +121,12 @@ internal static partial class CateringItemText
             return (null, ".priceEuro: Gib einen Preis von 0 bis 1000 Euro mit höchstens zwei Nachkommastellen ein.");
         if (item.DiscountOverrideEuro is { } discount && !IsValidEuroAmount(discount))
             return (null, ".discountOverrideEuro: Gib einen Rabatt von 0 bis 1000 Euro mit höchstens zwei Nachkommastellen oder null ein.");
-        if (!CateringIcons.All.Contains(item.Icon))
+        var icon = item.Icon == "sandwich" ? "doner" : item.Icon;
+        if (!CateringIcons.All.Contains(icon))
             return (null, $".icon: Wähle eines dieser Symbole: {string.Join(", ", CateringIcons.All)}.");
+        var optionGroups = item.OptionGroups ?? [];
+        if (CateringOptionGroup.Validate(optionGroups) is { } optionError)
+            return (null, $".optionGroups: {optionError}");
 
         return (new CateringItem
         {
@@ -129,7 +134,8 @@ internal static partial class CateringItemText
             Name = item.Name,
             Description = item.Description,
             PriceCents = (int)(item.PriceEuro * 100),
-            Icon = item.Icon,
+            Icon = icon,
+            OptionGroups = optionGroups,
             Available = item.Available,
             DiscountEligible = item.DiscountEligible,
             DiscountOverrideCents = (int?)(item.DiscountOverrideEuro * 100)
@@ -161,5 +167,7 @@ internal static partial class CateringItemText
         public bool Available { get; init; } = true;
         public bool DiscountEligible { get; init; } = true;
         public decimal? DiscountOverrideEuro { get; init; }
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public List<CateringOptionGroup>? OptionGroups { get; init; }
     }
 }

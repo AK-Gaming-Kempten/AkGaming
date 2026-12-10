@@ -74,6 +74,8 @@ public sealed class CateringService(IGamenightStore store, IGamenightService reg
         {
             Validate(item);
             Require(item.Id != Guid.Empty && categories.ContainsKey(item.CategoryId) && CateringIcons.All.Contains(item.Icon), 400, "Ungültige Kategorie oder Symbol.");
+            var optionError = CateringOptionGroup.Validate(item.OptionGroups);
+            Require(optionError is null, 400, optionError ?? "");
         }
         Require(await store.EventAsync(menu.EventId, ct) is not null, 404, "Veranstaltung nicht gefunden.");
         var settings = await store.CateringSettingsAsync(menu.EventId, ct);
@@ -158,16 +160,19 @@ public sealed class CateringService(IGamenightStore store, IGamenightService reg
         Require(menu.OrdersOpen || actor.Has(Permissions.Frontdesk) && request.AcknowledgeLocked,
             409, "Bestellungen sind gesperrt. Frontdesk muss die Warnung bestätigen.");
         Require(request.Items is { Count: > 0 and <= 100 } && request.Items.All(i => i.Quantity is > 0 and <= 100), 400, "Ungültige Bestellmengen.");
-        Require(request.Items.Select(i => i.ItemId).Distinct().Count() == request.Items.Count, 400, "Doppelte Artikel.");
         var lines = Lines(account);
+        var configurations = new HashSet<(Guid ItemId, string OptionKey)>();
         Require(lines.Count + request.Items.Count <= 1000, 400, "Zu viele Bestellpositionen.");
         foreach (var quantity in request.Items)
         {
             var item = menu.Items.SingleOrDefault(i => i.Id == quantity.ItemId && i.Available);
             Require(item is not null, 409, "Ein Artikel ist nicht mehr verfügbar.");
+            var choices = item!.SelectOptions(quantity.OptionChoices);
+            Require(choices is not null, 400, "Wähle für jede Optionsgruppe eine gültige Auswahl.");
+            Require(configurations.Add((item.Id, quantity.OptionKey)), 400, "Doppelte Artikel mit gleicher Auswahl.");
             lines.Add(new CateringLine
             {
-                ItemId = item!.Id, ItemName = item.Name, CategoryName = CategoryPath(menu, item.CategoryId), Icon = item.Icon,
+                ItemId = item.Id, ItemName = item.Name, SelectedOptions = choices!, CategoryName = CategoryPath(menu, item.CategoryId), Icon = item.Icon,
                 UnitPriceCents = item.PriceCents, Quantity = quantity.Quantity, OrderedAt = Now,
                 PossibleDiscountCents = item.DiscountEligible ? Math.Min(item.PriceCents, item.DiscountOverrideCents ?? menu.DefaultDiscountCents) : 0
             });

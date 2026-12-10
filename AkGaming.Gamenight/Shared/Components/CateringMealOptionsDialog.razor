@@ -1,0 +1,26 @@
+<FormDialog Compact="true" Title="@Item.Name" OnClose="OnClose">
+    <ChildContent>
+        <form id="catering-meal-options" @onsubmit="Add" @onsubmit:preventDefault>
+            @for (var index = 0; index < Item.OptionGroups.Count; index++)
+            {
+                var groupIndex = index;
+                var group = Item.OptionGroups[groupIndex];
+                <label>@group.Name
+                    <select @bind="_choices[groupIndex]">
+                        <option value="-1" disabled>Bitte wählen</option>
+                        @for (var choice = 0; choice < group.Choices.Count; choice++)
+                        {
+                            <option value="@choice">@group.Choices[choice]</option>
+                        }
+                    </select>
+                </label>
+            }
+            <label>Portionen<input type="number" min="1" max="100" step="1" required @bind="_quantity" /></label>
+        </form>
+        @if (Error is not null) { <p class="error" role="alert">@Error</p> }
+    </ChildContent>
+    <Footer>
+        <button type="button" class="secondary" @onclick="OnClose">Abbrechen</button>
+        <button type="submit" form="catering-meal-options" disabled="@(!CanAdd)">Hinzufügen</button>
+    </Footer>
+</FormDialog>

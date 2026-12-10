@@ -1,37 +1,59 @@
-<FormDialog Title="@($"Essen bestellen · {Account.Person}")" Class="catering-order-dialog" OnClose="Close">
-    <ChildContent>
-        @if (!Menu.OrdersOpen)
-        {
-            <div class="catering-lock-notice"><p class="catering-warning" role="alert">Bestellungen sind gesperrt. Als Frontdesk kannst du trotzdem bestellen.</p><CateringSwitch Label="Trotz Bestellsperre bestellen" @bind-Value="_acknowledged" /></div>
-        }
-        <div class="catering-order-workspace">
-            <section class="catering-scroll-panel" aria-label="Speisekarte">
-                <h4>Speisekarte</h4>
-                <div class="catering-scroll-content" tabindex="0" aria-label="Kategorien und Gerichte">
-                    <CateringOrderTree Menu="Menu" Quantities="_quantities" QuantityChanged="ChangeQuantity" />
-                    @if (!Menu.Items.Any(i => i.Available)) { <p class="muted">Aktuell sind keine Gerichte verfügbar.</p> }
-                </div>
-            </section>
-            <section class="catering-scroll-panel catering-selection" aria-label="Deine Auswahl">
-                <h4>Deine Auswahl <small>@PortionCount</small></h4>
-                <button type="button" class="catering-selection-toggle"
-                        aria-expanded="@(_selectionExpanded ? "true" : "false")"
-                        aria-controls="@_selectionId" @onclick="ToggleSelection">
-                    <span>Deine Auswahl</span>
-                    <small>@PortionCount</small>
-                </button>
-                <div id="@_selectionId" class="catering-scroll-content" tabindex="0" role="region" aria-label="Ausgewählte Gerichte">
-                    @foreach (var item in Menu.Items.Where(i => Quantity(i.Id) > 0)) { <p><span>@Quantity(item.Id) × @item.Name</span><strong>@Money(item.PriceCents * Quantity(item.Id))</strong></p> }
-                    @if (!_quantities.Any(q => q.Value > 0)) { <p class="muted">Wähle Gerichte aus der Speisekarte.</p> }
-                </div>
-            </section>
-        </div>
-        @if (_error is not null) { <p class="error catering-order-error" role="alert">@_error</p> }
-    </ChildContent>
-    <Footer>
-        <div class="catering-order-footer" aria-live="polite">
-            <div class="catering-compact-total"><div><strong title="Neue und bisher unbezahlte Bestellungen">Catering offen gesamt</strong><small>Neue Gerichte @Money(NewSubtotal) · Rabatt −@Money(PreviewDiscount)</small></div><strong>@Money(PreviewTotal)</strong></div>
-            <div class="catering-order-actions"><small>@(Account.DiscountEligible ? "Ein Frühbucherrabatt pro Person; bezahlte Preise bleiben fest." : "Kein Frühbucherrabatt.")</small><button class="secondary" disabled="@_busy" @onclick="Close">Abbrechen</button><button disabled="@(_busy || !_quantities.Any(q => q.Value > 0) || !Menu.OrdersOpen && !_acknowledged)" @onclick="Submit">Verbindlich bestellen</button></div>
-        </div>
-    </Footer>
-</FormDialog>
+<div hidden="@(_configuredItem is not null)">
+    <FormDialog Title="@($"Essen bestellen · {Account.Person}")" Class="catering-order-dialog" OnClose="Close">
+        <ChildContent>
+            @if (!Menu.OrdersOpen)
+            {
+                <div class="catering-lock-notice"><p class="catering-warning" role="alert">Bestellungen sind gesperrt. Als Frontdesk kannst du trotzdem bestellen.</p><CateringSwitch Label="Trotz Bestellsperre bestellen" @bind-Value="_acknowledged" /></div>
+            }
+            <div class="catering-order-workspace">
+                <section class="catering-scroll-panel" aria-label="Speisekarte">
+                    <h4>Speisekarte</h4>
+                    <div class="catering-scroll-content" tabindex="0" aria-label="Kategorien und Gerichte">
+                        <CateringOrderTree Menu="Menu" Quantities="SimpleQuantities" QuantityChanged="ChangeQuantity" ChooseOptions="OpenOptions" />
+                        @if (!Menu.Items.Any(i => i.Available)) { <p class="muted">Aktuell sind keine Gerichte verfügbar.</p> }
+                    </div>
+                </section>
+                <section class="catering-scroll-panel catering-selection" aria-label="Deine Auswahl">
+                    <h4>Deine Auswahl <small>@PortionCount</small></h4>
+                    <button type="button" class="catering-selection-toggle"
+                            aria-expanded="@(_selectionExpanded ? "true" : "false")"
+                            aria-controls="@_selectionId" @onclick="ToggleSelection">
+                        <span>Deine Auswahl</span>
+                        <small>@PortionCount</small>
+                    </button>
+                    <div id="@_selectionId" class="catering-scroll-content" tabindex="0" role="region" aria-label="Ausgewählte Gerichte">
+                        @foreach (var line in _selection.Values.OrderBy(line => line.Item.Position).ThenBy(line => line.Item.Name))
+                        {
+                            <div @key="(line.Request.ItemId, line.Request.OptionKey)">
+                                <p><span>@line.Request.Quantity × @line.Item.Name</span><strong>@Money(line.Subtotal)</strong></p>
+                                @if (line.Options.Length > 0)
+                                {
+                                    <small class="muted">@line.Options</small>
+                                    <div class="counter-controls">
+                                        <button type="button" class="secondary" aria-label="@($"{line.Item.Name} ({line.Options}) weniger")"
+                                                @onclick="() => ChangeQuantity(line.Request with { Quantity = line.Request.Quantity - 1 })">−</button>
+                                        <button type="button" class="secondary" disabled="@(line.Request.Quantity >= 100)"
+                                                aria-label="@($"{line.Item.Name} ({line.Options}) mehr")"
+                                                @onclick="() => ChangeQuantity(line.Request with { Quantity = line.Request.Quantity + 1 })">+</button>
+                                    </div>
+                                }
+                            </div>
+                        }
+                        @if (_selection.Count == 0) { <p class="muted">Wähle Gerichte aus der Speisekarte.</p> }
+                    </div>
+                </section>
+            </div>
+            @if (_error is not null) { <p class="error catering-order-error" role="alert">@_error</p> }
+        </ChildContent>
+        <Footer>
+            <div class="catering-order-footer" aria-live="polite">
+                <div class="catering-compact-total"><div><strong title="Neue und bisher unbezahlte Bestellungen">Catering offen gesamt</strong><small>Neue Gerichte @Money(NewSubtotal) · Rabatt −@Money(PreviewDiscount)</small></div><strong>@Money(PreviewTotal)</strong></div>
+                <div class="catering-order-actions"><small>@(Account.DiscountEligible ? "Ein Frühbucherrabatt pro Person; bezahlte Preise bleiben fest." : "Kein Frühbucherrabatt.")</small><button class="secondary" disabled="@_busy" @onclick="Close">Abbrechen</button><button disabled="@(_busy || _selection.Count == 0 || !Menu.OrdersOpen && !_acknowledged)" @onclick="Submit">Verbindlich bestellen</button></div>
+            </div>
+        </Footer>
+    </FormDialog>
+</div>
+@if (_configuredItem is not null)
+{
+    <CateringMealOptionsDialog Item="_configuredItem" Error="@_error" OnAdd="AddConfigured" OnClose="CloseOptions" />
+}
