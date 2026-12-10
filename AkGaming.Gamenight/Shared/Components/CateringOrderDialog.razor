@@ -12,9 +12,15 @@
                     @if (!Menu.Items.Any(i => i.Available)) { <p class="muted">Aktuell sind keine Gerichte verfügbar.</p> }
                 </div>
             </section>
-            <section class="catering-scroll-panel catering-selection" aria-label="Neue Bestellung">
-                <h4>Deine Auswahl <small>@_quantities.Sum(q => q.Value) Portionen</small></h4>
-                <div class="catering-scroll-content" tabindex="0" aria-label="Ausgewählte Gerichte">
+            <section class="catering-scroll-panel catering-selection" aria-label="Deine Auswahl">
+                <h4>Deine Auswahl <small>@PortionCount</small></h4>
+                <button type="button" class="catering-selection-toggle"
+                        aria-expanded="@(_selectionExpanded ? "true" : "false")"
+                        aria-controls="@_selectionId" @onclick="ToggleSelection">
+                    <span>Deine Auswahl</span>
+                    <small>@PortionCount</small>
+                </button>
+                <div id="@_selectionId" class="catering-scroll-content" tabindex="0" role="region" aria-label="Ausgewählte Gerichte">
                     @foreach (var item in Menu.Items.Where(i => Quantity(i.Id) > 0)) { <p><span>@Quantity(item.Id) × @item.Name</span><strong>@Money(item.PriceCents * Quantity(item.Id))</strong></p> }
                     @if (!_quantities.Any(q => q.Value > 0)) { <p class="muted">Wähle Gerichte aus der Speisekarte.</p> }
                 </div>

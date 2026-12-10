@@ -242,7 +242,7 @@ button.catering-category-select { flex:1; min-width:0; background:transparent; b
 .catering-switcher-control button[aria-pressed="true"] { color:var(--color-button-primary-text); }
 .catering-switcher-control button:focus-visible { outline:2px solid var(--color-highlight-primary); outline-offset:-2px; }
 @media(prefers-reduced-motion:reduce) { .catering-switcher-thumb { transition:none; } }
-.meeting-dialog.catering-order-dialog { height:min(760px,calc(100dvh - 2rem)); }
+.meeting-dialog.catering-order-dialog { height:calc(100dvh - 2rem); }
 .meeting-dialog.catering-order-dialog .meeting-dialog-content { display:flex; flex-direction:column; overflow:hidden; padding:.75rem 0; }
 .catering-order-workspace { display:grid; grid-template-columns:minmax(0,2fr) minmax(0,1fr); gap:1rem; flex:1; min-height:0; }
 .catering-scroll-panel { display:flex; flex-direction:column; min-height:0; min-width:0; border:1px solid var(--color-border-subtle); }
@@ -258,7 +258,9 @@ button.catering-category-select { flex:1; min-width:0; background:transparent; b
 .catering-order-branch .catering-meal small { font-size:.7rem; color:var(--color-text-secondary); }
 .catering-order-branch .counter-controls button { padding:.3rem .6rem; }
 .catering-selection p { display:flex; justify-content:space-between; gap:.75rem; margin:.3rem 0; padding:.4rem .2rem; font-size:.85rem; }
+.catering-selection p span { min-width:0; overflow-wrap:anywhere; }
 .catering-selection p strong { white-space:nowrap; }
+.catering-selection-toggle { display:none; }
 .catering-order-footer { width:100%; min-width:0; }
 .catering-compact-total { display:flex; align-items:center; justify-content:space-between; gap:1rem; margin-bottom:.6rem; }
 .catering-compact-total small { display:block; font-size:.75rem; color:var(--color-text-secondary); }
@@ -269,7 +271,43 @@ button.catering-category-select { flex:1; min-width:0; background:transparent; b
 .catering-lock-notice .catering-warning { margin:0; padding:.5rem; font-size:.8rem; }
 .catering-lock-notice .catering-switch-row { padding:.3rem 0; }
 .catering-order-error { flex-shrink:0; max-height:4rem; overflow:auto; margin:.3rem 0 0; font-size:.8rem; }
-@media(max-width:600px) { .meeting-dialog.catering-order-dialog { height:100dvh; } .catering-order-workspace { grid-template-columns:1fr; grid-template-rows:minmax(0,1fr) minmax(0,.35fr); gap:.5rem; } .catering-scroll-panel > h4 { padding:.4rem; } .catering-selection > h4 small { display:inline; margin-left:.5rem; } .catering-order-actions > small { display:none; } }
+@media(max-width:600px) {
+    .meeting-dialog.catering-order-dialog { height:100dvh; }
+    .catering-order-workspace { grid-template-columns:minmax(0,1fr); grid-template-rows:minmax(0,1fr) fit-content(45%); gap:.5rem; }
+    .catering-scroll-panel > h4 { padding:.4rem .75rem; }
+    .catering-selection > h4 { display:none; }
+    .catering-selection-toggle {
+        display:flex;
+        flex:0 0 auto;
+        align-items:center;
+        gap:.75rem;
+        min-height:44px;
+        padding:.5rem .75rem;
+        color:var(--color-text-primary);
+        background:transparent;
+        text-align:left;
+    }
+    .catering-selection-toggle small { margin-inline-start:auto; font-size:.75rem; font-weight:400; color:var(--color-text-secondary); }
+    .catering-selection-toggle:hover { background:var(--color-background-secondary); }
+    .catering-selection-toggle::after {
+        content:"";
+        flex:0 0 auto;
+        width:.45rem;
+        height:.45rem;
+        margin-inline-end:.15rem;
+        border-inline-end:2px solid currentColor;
+        border-block-end:2px solid currentColor;
+        transform:translateY(-.1rem) rotate(45deg);
+    }
+    .catering-selection-toggle:focus-visible { outline-offset:-3px; }
+    .catering-selection-toggle[aria-expanded="true"] { border-bottom:1px solid var(--color-border-subtle); }
+    .catering-selection-toggle[aria-expanded="true"]::after { transform:translateY(.1rem) rotate(225deg); }
+    .catering-selection-toggle[aria-expanded="false"] + .catering-scroll-content { display:none; }
+    .catering-order-actions > small { display:none; }
+}
+@media(max-width:360px) {
+    .catering-order-actions > button { min-height:44px; padding-inline:.65rem; font-size:.875rem; }
+}
 .catering-icon-picker { display:flex; flex-wrap:wrap; gap:.75rem; }
 .catering-icon-picker button { display:flex; flex-direction:column; align-items:center; }
 .catering-account { margin-top:1rem; }

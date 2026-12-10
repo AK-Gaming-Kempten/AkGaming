@@ -9,8 +9,19 @@ public partial class CateringOrderDialog
     [Parameter] public EventCallback OnClose { get; set; }
     [Parameter] public EventCallback Changed { get; set; }
     private readonly Dictionary<Guid, int> _quantities = [];
-    private bool _acknowledged, _busy;
+    private readonly string _selectionId = $"catering-selection-{Guid.NewGuid():N}";
+    private bool _acknowledged, _busy, _selectionExpanded;
     private string? _error;
+    private string PortionCount
+    {
+        get
+        {
+            var count = _quantities.Values.Sum();
+            return count == 1 ? "1 Portion" : $"{count} Portionen";
+        }
+    }
+
+    private void ToggleSelection() => _selectionExpanded = !_selectionExpanded;
     private static string Money(int cents) => (cents / 100m).ToString("C", System.Globalization.CultureInfo.GetCultureInfo("de-DE"));
     private int Quantity(Guid id) => _quantities.GetValueOrDefault(id);
     private void SetQuantity(Guid id, int quantity)
