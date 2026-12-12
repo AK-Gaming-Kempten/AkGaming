@@ -22,7 +22,11 @@ public sealed class WebSession(IHttpContextAccessor accessor, AuthenticationStat
         navigation.NavigateTo($"/authentication/login?returnUrl={Uri.EscapeDataString(returnPath)}", forceLoad: true);
         return Task.CompletedTask;
     }
-    public Task LogoutAsync() { navigation.NavigateTo("/logout", forceLoad: true); return Task.CompletedTask; }
+    public Task LogoutAsync()
+    {
+        navigation.NavigateTo("/authentication/logout", forceLoad: true);
+        return Task.CompletedTask;
+    }
     public async Task<string?> TokenAsync()
     {
         await _gate.WaitAsync();

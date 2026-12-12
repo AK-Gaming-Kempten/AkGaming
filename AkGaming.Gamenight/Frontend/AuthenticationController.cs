@@ -14,12 +14,8 @@ public sealed class AuthenticationController : Controller
         var properties = new AuthenticationProperties { RedirectUri = destination };
         return Challenge(properties, OpenIdConnectDefaults.AuthenticationScheme);
     }
+    [HttpGet("/logout")]
     [HttpGet("/authentication/logout")]
-    public IActionResult LogoutConfirmation()
-    {
-        return Content("<!doctype html><html lang='de'><meta charset='utf-8'><title>Abmelden</title><p>Zum Abmelden bitte den Button auf der Bestätigungsseite verwenden.</p><a href='/logout'>Weiter</a></html>", "text/html");
-    }
-    [HttpPost("/authentication/logout"), ValidateAntiForgeryToken]
     public IActionResult Logout()
     {
         var properties = new AuthenticationProperties { RedirectUri = "/" };
